@@ -10,6 +10,9 @@ def answer(db: Session, question: str, llm: ChatGoogleGenerativeAI):
     print(f"Вопрос: {question}")
     print(f"Найдено фрагментов: {len(context)}")
 
+    if not context:
+        return "Извините, в базе данных нет ответа на ваш вопрос."
+
     prompt = ChatPromptTemplate.from_messages([
         ("system", SYSTEM_PROMPT),
         ("human", "контекст: {context}. Вопрос: {question}")
