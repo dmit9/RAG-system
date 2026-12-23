@@ -9,10 +9,9 @@ from app.db.session import SessionLocal
 from app.repositories.support_tickets import save_ticket
 from app.schemas.ask import AgentResponse
 from app.services.knowledge import get_context
+from app.services.billing import read_subscription, read_payment_history
 
 memory_saver = InMemorySaver()
-
-BILLING_ID = "demo-billing-1"
 
 @tool
 def create_support_ticket(description: str, runtime: ToolRuntime):
@@ -27,21 +26,11 @@ def create_support_ticket(description: str, runtime: ToolRuntime):
 @tool
 def get_subscription():
     """Возвращает тариф, статус подписки и идентификатор платёжного аккаунта"""
-    return {
-        "plan": "Pro",
-        "status": "active",
-        "billing_id": BILLING_ID
-    }
+    return read_subscription()
 
 @tool
 def get_payment_history(billing_id: str):
     """Возвращает платежи для billing_account_id из результата get_subscription"""
-    if billing_id != BILLING_ID:
-        return "Аккаунт не найден"
-    return [
-        {"date": "2026", "amount": 1900},
-        {"date": "2025", "amount": 2300},
-    ]
 
 @tool
 def search_base(question: str):

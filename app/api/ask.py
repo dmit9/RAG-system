@@ -9,6 +9,8 @@ from app.schemas.ask import AgentRequest, ChatRequest, ChatResponse
 from app.services.chat import answer
 from app.ai.llm import get_llm
 from app.db.session import get_db
+from app.ai.workflow import build_workflow
+from app.schemas.ask import WorkflowResponse
 
 
 router = APIRouter()
@@ -46,3 +48,14 @@ def ask_agent(
         message.pretty_print()
         
     return results["structured_response"]
+
+
+@router.post("/workflow")
+def ask_agent_graph(
+    payload: ChatRequest,
+    llm: Annotated[BaseChatModel, Depends(get_llm)],
+    db: Annotated[Session, Depends(get_db)],
+):
+    workflow = build_workflow(db, llm)
+    result = workflow.invoke({"question": payload.question})
+    return WorkflowResponse(answer=result["answer"], category=result["category"])
