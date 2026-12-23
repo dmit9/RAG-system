@@ -5,7 +5,7 @@ class ChatRequest(BaseModel):
 
 class AgentRequest(BaseModel):
     question: str
-    thread_id: int  
+    thread_id: str  
 
 class ChatResponse(BaseModel):
     answer: str    
@@ -15,3 +15,7 @@ class ChatResponse(BaseModel):
     needs_human_support: bool = Field(
         description="Требуется ли помощь поддержки"
     )
+
+class AgentResponse(BaseModel):
+    answer: str
+    ticket_id: int | None

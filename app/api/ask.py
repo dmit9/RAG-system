@@ -13,20 +13,6 @@ from app.db.session import get_db
 
 router = APIRouter()
 
-def extract_text(content) -> str:
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        parts = []
-        for block in content:
-            if isinstance(block, dict):
-                if block.get("type") == "text":
-                    parts.append(block.get("text", ""))
-            elif isinstance(block, str):
-                parts.append(block)
-        return "".join(parts)
-    return str(content)
-
 @router.post("/ask")
 def ask(
     payload: ChatRequest,
@@ -56,6 +42,7 @@ def ask_agent(
             }
         }
     )
-
-    last = results["messages"][-1]
-    return ChatResponse(answer=extract_text(last.content))
+    for message in results["messages"]:
+        message.pretty_print()
+        
+    return results["structured_response"]
