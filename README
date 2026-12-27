@@ -1,0 +1,138 @@
+# RAG Support Assistant
+
+A support assistant for a SaaS product, built with FastAPI, LangChain, LangGraph, Google Gemini and PostgreSQL with pgvector. It answers questions from a Markdown knowledge base and shows several ways to build an LLM application: a simple RAG chain, streaming, a tool-calling agent and a graph workflow.
+
+This is a learning/demo project. Billing data is hardcoded and there is no authentication.
+
+## Features
+
+- **RAG answers** with source IDs and a `needs_human_support` flag
+- **Streaming** responses over Server-Sent Events
+- **Agent** with tools for knowledge search, subscription info, payment history and support tickets
+- **LangGraph workflow** that routes each question to the knowledge base or billing
+- **Vector search** with cosine distance, an HNSW index and a relevance threshold
+- **Tracing** of embeddings and agent runs with Langfuse
+
+## Tech stack
+
+Python 3.12+, FastAPI, SQLAlchemy, Alembic, PostgreSQL 17 + pgvector, LangChain, LangGraph, Google Gemini, Langfuse.
+
+## Getting started
+
+### Prerequisites
+
+- Python 3.12 or newer
+- Docker with Docker Compose
+- A [Google AI Studio](https://aistudio.google.com/) API key
+
+### 1. Install
+
+```bash
+git clone https://github.com/dmit9/RAG-system.git
+cd RAG-system
+python -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### 2. Configure
+
+Create a `.env` file in the project root:
+
+```env
+CHAT_MODEL_API_KEY=your_gemini_api_key
+DATABASE_URL=postgresql+psycopg://user:password@localhost:55432/ai_asistant
+
+# Optional: Langfuse tracing
+LANGFUSE_PUBLIC_KEY=
+LANGFUSE_SECRET_KEY=
+LANGFUSE_BASE_URL=https://cloud.langfuse.com
+```
+
+| Variable | Default | Description |
+|---|---|---|
+| `CHAT_MODEL_API_KEY` | required | API key for chat and embeddings |
+| `DATABASE_URL` | required | SQLAlchemy connection string |
+| `CHAT_MODEL` | `gemini-3.5-flash-lite` | Chat model |
+| `CHAT_MODEL_PROVIDER` | `google_genai` | LangChain model provider |
+| `EMBEDDING_MODEL` | `gemini-embedding-001` | Gemini embedding model |
+| `EMBEDDING_DIMENSIONS` | `768` | Vector size (changing it requires a new migration) |
+| `MAX_DISTANCE` | `0.4` | Maximum cosine distance for a relevant result |
+
+Embeddings always use the Google API, so switching the chat provider also requires changing how API keys are configured.
+
+### 3. Start the database and apply migrations
+
+```bash
+docker compose up -d
+alembic upgrade head
+```
+
+### 4. Index the documents
+
+```bash
+python -m app.scripts.index_documents
+```
+
+### 5. Run the API
+
+```bash
+uvicorn app.main:app --reload
+```
+
+Interactive API docs: http://127.0.0.1:8000/docs
+
+## API
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/ask` | RAG answer as structured JSON |
+| POST | `/ask/stream` | RAG answer streamed with SSE |
+| POST | `/agent` | Agent with tools and conversation memory |
+| POST | `/workflow` | LangGraph workflow with question routing |
+
+```bash
+curl -X POST http://127.0.0.1:8000/ask \
+  -H "Content-Type: application/json" \
+  -d '{"question": "How do I reset my password?"}'
+```
+
+Response format:
+
+```json
+{"answer": "...", "source_ids": [3], "needs_human_support": false}
+```
+
+The agent needs a `thread_id` to keep the conversation context:
+
+```bash
+curl -X POST http://127.0.0.1:8000/agent \
+  -H "Content-Type: application/json" \
+  -d '{"question": "What is my subscription plan?", "thread_id": "demo-1"}'
+```
+
+The prompts in `app/ai/prompts.py` currently tell the model to answer in Russian. Edit them to change the response language.
+
+## Project structure
+
+```text
+app/
+  ai/             agent, workflow, prompts, LLM and embeddings
+  api/            HTTP endpoints
+  db/             models and sessions
+  repositories/   database queries
+  schemas/        request and response models
+  services/       chat, knowledge and billing logic
+  scripts/        indexing with text splitting (work in progress)
+alembic/          database migrations
+data/docs/        knowledge base (Markdown)
+scripts/          document indexing
+main.py           early command-line prototype
+```
+
+## Limitations
+
+- Agent memory is in-process and is lost on restart.
+- Subscription and payment data are mock values.
+- There is no authentication or rate limiting.
+- There are no automated tests.
