@@ -8,19 +8,17 @@ from app.services.knowledge import get_context
 
 def answer(db: Session, question: str, llm: ChatGoogleGenerativeAI) -> ChatResponse:
     context = get_context(db, question)
-    print(f"Вопрос: {question}")
-    print(f"Найдено фрагментов: {len(context)}")
 
     if not context:
         return ChatResponse(
-            answer="В базе знаний нет информации для ответа.",
+            answer="There is no information in the knowledge base to provide an answer..",
             source_ids=[],
             needs_human_support=True,
         )
 
     prompt = ChatPromptTemplate.from_messages([
         ("system", SYSTEM_PROMPT),
-        ("human", "контекст: {context}. Вопрос: {question}")
+        ("human", "context: {context}. Question: {question}")
     ])
 
     llm = llm.with_structured_output(ChatResponse)
@@ -30,16 +28,14 @@ def answer(db: Session, question: str, llm: ChatGoogleGenerativeAI) -> ChatRespo
 
 def answer_stream(db: Session, question: str, llm: ChatGoogleGenerativeAI) -> ChatResponse:
     context = get_context(db, question)
-    print(f"Вопрос: {question}")
-    print(f"Найдено фрагментов: {len(context)}")
 
     if not context:
-        yield "В базе знаний нет информации для ответа."
+        yield "There is no information in the knowledge base to provide an answer.."
         return
 
     prompt = ChatPromptTemplate.from_messages([
         ("system", SYSTEM_PROMPT),
-        ("human", "контекст: {context}. Вопрос: {question}")
+        ("human", "context: {context}. Question: {question}")
     ])
 
     chain = prompt | llm

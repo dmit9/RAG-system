@@ -28,7 +28,7 @@ def ask(
     response = answer(db, payload.question, llm)
 
     if response.needs_human_support:
-        print("Зовём поддержку!")
+        print("Calling support!")
 
     return response
 

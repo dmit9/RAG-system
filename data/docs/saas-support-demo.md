@@ -1,37 +1,35 @@
-# Демонстрационная документация SaaS-сервиса
+# SaaS Service Documentation (Demo)
 
-## Управление аккаунтом
+## Account Management
 
-Пользователь может изменить имя и язык интерфейса в разделе «Настройки аккаунта». Изменения применяются после нажатия кнопки «Сохранить». Для смены адреса электронной почты необходимо открыть вкладку «Безопасность» и подтвердить новый адрес по ссылке из письма. Если письмо не пришло, проверьте папку «Спам». При отсутствии доступа к аккаунту обратитесь в поддержку.
+Users can change their name and interface language in the "Account Settings" section. Changes take effect once the "Save" button is clicked. To change your email address, go to the "Security" tab and verify the new address via the link sent to your inbox. If you do not receive the email, please check your "Spam" folder. If you lose access to your account, please contact support.
 
-Двухфакторная аутентификация подключается через приложение-аутентификатор. После подключения сохраните резервные коды в безопасном месте. Каждый резервный код используется только один раз. При потере устройства можно восстановить доступ с помощью одного из сохранённых кодов.
+Two-factor authentication (2FA) can be enabled using an authenticator app. Once set up, be sure to store your backup codes in a secure location. Each backup code can be used only once. If you lose your device, you can regain access to your account using one of these saved codes.
 
-## Управление проектами
+## Project Management
 
-Владелец проекта может приглашать участников по электронной почте и назначать им роли. Администратор управляет настройками проекта, редактор создаёт и изменяет задачи, а наблюдатель имеет доступ только на чтение. Изменение роли применяется сразу после сохранения. Удаление участника не удаляет созданные им задачи.
+Project owners can invite members via email and assign them specific roles. An "Administrator" manages project settings, an "Editor" creates and modifies tasks, and an "Observer" has read-only access. Role changes take effect immediately upon saving. Removing a member does not delete the tasks they have created.
 
-Архивирование проекта скрывает его из списка активных проектов, но сохраняет задачи и комментарии. Восстановить архивный проект может владелец. Для этого нужно открыть список архивных проектов и выбрать действие «Восстановить».
+Archiving a project hides it from the list of active projects, though all tasks and comments are preserved. Project owners can restore an archived project by navigating to the list of archived projects and selecting the "Restore" option.
 
-## Настройка уведомлений
+## Notification Settings
 
-Уведомления о новых комментариях и изменении статуса задач можно включать отдельно. Для этого откройте настройки проекта и перейдите на вкладку «Уведомления». Пользователь может выбрать доставку по электронной почте или внутри приложения. Настройки применяются только к текущему пользователю.
+Notifications for new comments and changes to task statuses can be configured individually. To do this, open your project settings and go to the "Notifications" tab. Users can choose to receive notifications via email or within the application. These settings apply only to the individual user.
 
-Режим тишины позволяет временно отключить уведомления. Укажите время начала и окончания периода тишины в своём часовом поясе. Критические уведомления о безопасности аккаунта продолжают поступать даже при включённом режиме тишины.
+"Quiet Mode" allows you to temporarily disable notifications. Simply specify the start and end times for this period, based on your local time zone. Please note that critical security-related notifications will still be delivered, even when Quiet Mode is enabled. ## Webhook Event Delivery
 
-## Доставка webhook-событий
+To set up webhooks, go to "Project Settings" → "Integrations" → "Webhooks." Click "Add Subscription," provide the HTTPS URL of your handler, and select the event types. Once saved, you can send a test event by clicking "Test Connection."
 
-Чтобы подключить вебхуки, откройте «Настройки проекта» → «Интеграции» → «Вебхуки». Нажмите «Добавить подписку», укажите HTTPS-адрес обработчика и выберите типы событий. После сохранения отправьте тестовое событие кнопкой «Проверить подключение».
+When a task is created or modified, the service sends a webhook to the subscriber's URL. The handler must return an HTTP 2xx response within five seconds. If the request fails or times out, the service will make up to three retry attempts. Use the `event_id` to prevent the same event from being processed more than once.
 
-При создании или изменении задачи сервис отправляет webhook на URL подписчика. Обработчик должен вернуть HTTP 2xx в течение пяти секунд. Если запрос завершился ошибкой или таймаутом, сервис делает до трёх повторных попыток. Используйте event_id для защиты от повторной обработки одного события.
+## Data Export
 
-## Экспорт данных
+The project owner can download all tasks in CSV or JSON format. To do this, go to "Project Settings" → "Export" and select the desired format. Once the file is ready, a download link will appear in your notifications. Users without the "owner" role cannot initiate an export.
 
-Владелец проекта может скачать все задачи в CSV или JSON. Для этого откройте «Настройки проекта» → «Экспорт» и выберите формат. Когда файл будет готов, ссылка на скачивание появится в уведомлениях. Участник без роли владельца не может запускать экспорт.
+## Working with the API
 
-## Работа с API
+API keys are created in the integration settings. Store your key securely on your server; do not expose it in client-side JavaScript. If a key is compromised, revoke it and generate a new one. The API allows up to 60 requests per minute per key. Exceeding this limit will result in an HTTP 429 response. Before retrying, check the `Retry-After` header for guidance.
 
-API-ключ создаётся в настройках интеграций. Храните ключ на сервере и не передавайте его в клиентский JavaScript. При компрометации ключа отзовите его и создайте новый. API допускает до 60 запросов в минуту на один ключ. При превышении лимита возвращается HTTP 429. Перед повторной попыткой ориентируйтесь на заголовок Retry-After.
+## Contacting Support
 
-## Обращения в поддержку
-
-При создании обращения укажите название проекта, описание проблемы и шаги для её воспроизведения. Не прикладывайте пароли, API-ключи или резервные коды. Историю обращений можно посмотреть в разделе «Поддержка». Ответ оператора появится в карточке обращения.
+When submitting a support request, please include the project name, a description of the issue, and the steps to reproduce it. Do not include passwords, API keys, or backup codes. You can view your request history in the "Support" section. Responses from support agents will appear within the specific support ticket.

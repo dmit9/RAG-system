@@ -1,3 +1,3 @@
-# Восстановление пароля
+#PasswordRecovery
 
-Если вы забыли пароль и не можете войти в аккаунт, нажмите «Забыли пароль?» на странице входа. Введите email, указанный при регистрации. На него придёт ссылка для установки нового пароля. Ссылка действует 30 минут. Если письмо не пришло, проверьте папку «Спам» и правильность адреса.
+If you have forgotten your password and cannot log in to your account, click "Forgot password?" on the login page. Enter the email address you used during registration. You will receive a link to set a new password. This link is valid for 30 minutes. If you do not receive the email, please check your "Spam" folder and ensure that the email address is correct.

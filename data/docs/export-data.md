@@ -1,3 +1,3 @@
-# Экспорт данных проекта
+# Export project data
 
-Владелец проекта может скачать все задачи на компьютер. Откройте «Настройки проекта» → «Экспорт» и выберите CSV или JSON. Когда файл будет готов, ссылка на скачивание появится в уведомлениях. Участник без роли владельца не может запускать экспорт.
+The project owner can download all tasks to the computer. Open Project Settings → Export and select CSV or JSON. When the file is ready, a download link will appear in notifications. A member without the owner role cannot run an export.

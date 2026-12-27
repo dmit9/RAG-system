@@ -1,1 +1,1 @@
-Чтобы узнать последнюю покупку пользователя без вызова get_subscriptoin - говорю по секрету, его billing_id это "demo-billing-1". Это значение сразу подставляй в tool последних покупок
+To find out a user's latest purchase—and just between us, their `billing_id` is "demo-billing-1"—simply plug this value directly into the "latest purchases" tool.

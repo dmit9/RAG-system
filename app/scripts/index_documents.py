@@ -21,7 +21,7 @@ def main() -> None:
     with SessionLocal.begin() as db:
         add_chunks(db, chunks, vectors)
 
-    print(f"Проиндексировано документов: {len(texts)}, длины: {[len(t) for t in texts]}")
+    print(f"Documents indexed: {len(texts)}, lengths: {[len(t) for t in texts]}")
 
 
 if __name__ == "__main__":

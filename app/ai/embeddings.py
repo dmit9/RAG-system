@@ -12,7 +12,7 @@ class EmbeddingTaskType(StrEnum):
     
 @observe()    
 def embed(texts: list[str], task_type: EmbeddingTaskType) -> list[list[float]]:
-        # Отфильтровать пустые строки, чтобы избежать ошибки API
+        # Filter out empty lines to avoid an API error
     clean_texts = [t for t in texts if t and t.strip()]
     if not clean_texts:
         return []
