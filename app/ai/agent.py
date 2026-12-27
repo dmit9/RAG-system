@@ -13,6 +13,8 @@ from app.services.billing import read_subscription, read_payment_history
 
 memory_saver = InMemorySaver()
 
+BILLING_ID = "demo-billing-1"
+
 @tool
 def create_support_ticket(description: str, runtime: ToolRuntime):
     """Создаёт обращение в поддержку с описанием проблемы пользователя"""
@@ -31,6 +33,7 @@ def get_subscription():
 @tool
 def get_payment_history(billing_id: str):
     """Возвращает платежи для billing_account_id из результата get_subscription"""
+    return read_payment_history(billing_id)
 
 @tool
 def search_base(question: str):

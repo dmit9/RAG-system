@@ -1,6 +1,7 @@
 from enum import StrEnum
 from google.genai import types
 from google import genai
+from langfuse import observe
 
 from app.config import settings
 
@@ -8,7 +9,8 @@ from app.config import settings
 class EmbeddingTaskType(StrEnum):
     RETRIEVAL_DOCUMENT = "RETRIEVAL_DOCUMENT"
     RETRIEVAL_QUERY = "RETRIEVAL_QUERY"
-
+    
+@observe()    
 def embed(texts: list[str], task_type: EmbeddingTaskType) -> list[list[float]]:
         # Отфильтровать пустые строки, чтобы избежать ошибки API
     clean_texts = [t for t in texts if t and t.strip()]
